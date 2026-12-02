@@ -1,17 +1,21 @@
-import { useState } from "react";
-import "./TodoList.css";
+import React, { useState, useMemo } from "react";
 import TodoItem from "./TodoItem";
+import "./TodoList.css";
+import { useTodoStore } from "../context/todo/TodoContext";
 
-const TodoList = ({ todos, onUpdate, onDelete }) => {
+const TodoList = () => {
+  const { todos } = useTodoStore();
   const [search, setSearch] = useState("");
-  const keyword = search.trim().toLowerCase();
-  const filteredTodos = todos.filter((todo) =>
-    todo.content.toLowerCase().includes(keyword),
-  );
 
+  const filteredTodos = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return todos;
+
+    return todos.filter((todo) => todo.content.toLowerCase().includes(q));
+  }, [todos, search]);
   return (
     <div className="TodoList">
-      <h4>Bucket List</h4>
+      <h4>Todo List </h4>
       <input
         type="text"
         value={search}
@@ -20,12 +24,7 @@ const TodoList = ({ todos, onUpdate, onDelete }) => {
       />
       <div className="todos-wrapper">
         {filteredTodos.map((todo) => (
-          <TodoItem
-            key={todo.id}
-            {...todo}
-            onUpdate={onUpdate}
-            onDelete={onDelete}
-          />
+          <TodoItem key={todo.id} {...todo} />
         ))}
       </div>
     </div>

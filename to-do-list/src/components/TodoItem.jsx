@@ -1,5 +1,6 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import "./TodoItem.css";
+import { useTodoStore } from "../context/todo/TodoContext";
 
 const toInputDate = (time) => {
   const d = new Date(time);
@@ -8,32 +9,43 @@ const toInputDate = (time) => {
 
   return `${d.getFullYear()}-${mm}-${dd}`;
 };
-const TodoItem = ({ id, isDone, content, date, onUpdate, onDelete }) => {
+
+const TodoItem = ({ id, isDone, content, date }) => {
+  const { updateTodo, deleteTodo, toggleTodo } = useTodoStore();
+
   const [isEdit, setIsEdit] = useState(false);
   const [editContent, setEditContent] = useState(content);
   const [editDate, setEditDate] = useState(toInputDate(date));
 
-  const onChangeCheck = () => onUpdate(id, { isDone: !isDone });
+  const onChangeCheck = () => toggleTodo(id);
+
   const onClickUpdate = () => {
     if (isEdit) {
       if (!editContent.trim()) return;
-      onUpdate(id, {
+
+      updateTodo(id, {
         content: editContent,
         date: new Date(editDate).getTime(),
       });
     }
     setIsEdit(!isEdit);
   };
+
+  const onClickDeleteButton = () => {
+    deleteTodo(id);
+  };
+
   return (
-    <div className={isDone ? "TodoItem isDone" : "TodoItem"}>
+    <div className={`TodoItem ${isDone ? " isDone" : ""}`}>
       <input type="checkbox" checked={isDone} onChange={onChangeCheck} />
+
       {isEdit ? (
         <>
           <input
             type="text"
             className="content"
-            value={editContent}
             onChange={(e) => setEditContent(e.target.value)}
+            value={editContent}
           />
           <input
             type="date"
@@ -48,11 +60,12 @@ const TodoItem = ({ id, isDone, content, date, onUpdate, onDelete }) => {
           <div className="date">{new Date(date).toLocaleDateString()}</div>
         </>
       )}
+
       <div className="btns-wrap">
         <button className="updateBtn" onClick={onClickUpdate}>
           {isEdit ? "저장" : "수정"}
         </button>
-        <button className="deleteBtn" onClick={() => onDelete(id)}>
+        <button className="deleteBtn" onClick={onClickDeleteButton}>
           삭제
         </button>
       </div>
